@@ -153,6 +153,7 @@ final class ArticleRepository
         );
     }
 
+        private const WORDS_PER_MINUTE = 200;
    /**
  * Estimated reading time in whole minutes, rounding any partial minute
  * up to a full minute (minimum 1).
