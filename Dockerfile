@@ -1,6 +1,5 @@
 FROM php:8.3-apache
 
-# Install Composer and the tools it uses to download dependencies.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip \
     && rm -rf /var/lib/apt/lists/*
@@ -9,12 +8,14 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-# Copy the full app before Composer runs Symfony's post-install scripts.
+# Symfony's post-install scripts need the application files.
 COPY . .
-RUN composer install --no-dev --no-interaction --optimize-autoloader \
+
+# Keep Symfony's Composer plugins enabled during the Docker build.
+RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --optimize-autoloader \
     && chown -R www-data:www-data /var/www/html
 
-# Serve only public/ and route clean URLs through Symfony's front controller.
+# Serve public/ on port 8080 and route clean URLs through Symfony.
 RUN sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \
     && printf '%s\n' \
         '<VirtualHost *:8080>' \
